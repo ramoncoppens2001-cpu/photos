@@ -14,6 +14,7 @@
   --page-shadow:0 0 0 .5px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.16),0 6px 20px rgba(0,0,0,.10);
   --pop-shadow:0 0 0 .5px rgba(0,0,0,.12),0 10px 30px rgba(0,0,0,.18);
   --danger:#FF3B30; --ok:#34C759; --ai:#9A3FD0; --ai-soft:rgba(175,82,222,.13);
+  --tegel-rond:8px; --tegel-gat:18px;
   color-scheme:light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
@@ -176,15 +177,40 @@ kbd{font:inherit;font-size:11px;padding:1px 5px;border-radius:4px;background:var
 .sg.on small{color:rgba(255,255,255,.75)}
 
 /* gallery */
-.gallery{position:absolute;inset:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:20px 16px;padding:24px 28px 70px;align-content:start;scrollbar-width:thin}
-.tile{display:flex;flex-direction:column;gap:8px;min-width:0}
-.tile-img{position:relative;height:140px;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:4px}
-.tile-img img{max-width:100%;max-height:100%;display:block;box-shadow:var(--page-shadow);-webkit-user-drag:none}
-.tile.is-current .tile-img img,.tile.is-current .tph{outline:3px solid var(--accent);outline-offset:3px}
+.gallery{--kolommen:5;position:absolute;inset:0;overflow:auto;display:grid;grid-template-columns:repeat(var(--kolommen),minmax(0,1fr));gap:var(--tegel-gat) 14px;padding:20px 28px 70px;align-content:start;scrollbar-width:thin}
+.tile{display:flex;flex-direction:column;gap:7px;min-width:0}
+.tile-img{position:relative;aspect-ratio:4/3;width:100%;border:0;padding:0;background:var(--control);border-radius:var(--tegel-rond);overflow:hidden;display:block;
+  transition:box-shadow .15s,background .15s}
+.tile-img img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;transition:transform .15s,border-radius .15s}
+.tile-img .tph{width:100%;height:100%;border-radius:0;background:transparent}
+.tile-img:hover img{filter:brightness(1.04)}
+.tile.is-current .tile-img{box-shadow:0 0 0 2px var(--tertiary)}
 .tile-row{display:flex;align-items:center;gap:6px;min-width:0}
 .tile-in{flex:1;min-width:0;height:28px;border:0;border-radius:7px;background:var(--field);box-shadow:inset 0 0 0 1px var(--sep);padding:0 8px;font-size:12.5px;-webkit-user-select:text;user-select:text}
 .tile-in:focus{box-shadow:inset 0 0 0 1px var(--accent),0 0 0 3px var(--accent-soft)}
 .tile.is-ai .tile-in::placeholder{color:var(--ai);opacity:.85}
+.tile{position:relative}
+/* selectievinkje: verschijnt bij aanwijzen, of altijd zodra er iets geselecteerd is */
+.tile-kies{position:absolute;top:8px;left:8px;z-index:2;width:24px;height:24px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;
+  background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.35);color:transparent;opacity:0;transition:opacity .12s,background .12s}
+.tile-kies svg.i{width:14px;height:14px;stroke-width:2.6}
+.tile:hover .tile-kies,.gallery.kiesmodus .tile-kies,.tile-kies:focus-visible{opacity:1}
+.tile-kies:hover{background:rgba(0,0,0,.3)}
+@media (pointer:coarse){.tile-kies{opacity:.9}}
+.tile.is-gekozen .tile-kies{opacity:1;background:var(--accent);box-shadow:inset 0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.35);color:#fff}
+.tile.is-gekozen .tile-img{background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent)}
+.tile.is-gekozen .tile-img img{transform:scale(.9);border-radius:calc(var(--tegel-rond) - 2px)}
+.tile.is-gekozen .tile-in{box-shadow:inset 0 0 0 1px var(--accent)}
+/* zoomschuif */
+.zoom{display:flex;align-items:center;gap:6px;color:var(--secondary)}
+.zoom svg.i{width:15px;height:15px}
+.zoom svg.i.groot{width:19px;height:19px}
+.zoom input{width:130px;accent-color:var(--accent);margin:0}
+.kies-balk{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-height:28px;margin-bottom:-6px;font-size:12.5px;color:var(--secondary)}
+.kies-balk .spacer{flex:1}
+.kies-balk button{height:26px;padding:0 10px;border:0;border-radius:6px;background:var(--control);color:var(--text);font-size:12.5px}
+.kies-balk button:hover{background:var(--control-hover)}
+.tile-file{margin-top:-4px;padding-left:2px;font-size:11px;color:var(--tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 
 /* popovers, menu, toast, hud */
 .pop{position:fixed;z-index:120;width:320px;max-width:calc(100vw - 16px);padding:14px;border-radius:12px;background:var(--menu);box-shadow:var(--pop-shadow);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
@@ -232,9 +258,9 @@ kbd{font:inherit;font-size:11px;padding:1px 5px;border-radius:4px;background:var
   .nb-input{font-size:16px}
   .nb-next span{display:none}
   .nb-next{padding:0 11px}
-  .gallery{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));padding:16px 14px 60px;gap:16px 12px}
-  .tile-img{height:118px}
+  .gallery{padding:14px 12px 60px;column-gap:10px}
   .tile-in{font-size:16px;height:32px}
+  .zoom input{width:90px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -256,6 +282,11 @@ kbd{font:inherit;font-size:11px;padding:1px 5px;border-radius:4px;background:var
         <span class="counter" id="counter">0 / 0</span>
         <button class="tb-btn" id="nextBtn" title="Volgende foto (↓)" aria-label="Volgende foto" disabled><svg class="i" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button>
       </div>
+      <label class="zoom" id="zoomWrap" title="Zoom: grotere of kleinere foto's (Ctrl + scrollen)" hidden>
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="4.5" height="4.5" rx=".8"/><rect x="9.75" y="4" width="4.5" height="4.5" rx=".8"/><rect x="15.5" y="4" width="4.5" height="4.5" rx=".8"/><rect x="4" y="9.75" width="4.5" height="4.5" rx=".8"/><rect x="9.75" y="9.75" width="4.5" height="4.5" rx=".8"/><rect x="15.5" y="9.75" width="4.5" height="4.5" rx=".8"/></svg>
+        <input type="range" id="zoomIn" min="1" max="9" step="1" aria-label="Grootte van de foto's">
+        <svg class="i groot" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/></svg>
+      </label>
       <div class="divider hide-narrow"></div>
       <button class="tb-btn txt ai" id="aiAllBtn" title="Laat Claude alle foto's zonder naam bekijken en een naam voorstellen" hidden disabled><svg class="i" viewBox="0 0 24 24"><path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z"/><path d="M18 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span id="aiAllTxt">Herken alles</span></button>
     </div>
@@ -283,14 +314,14 @@ kbd{font:inherit;font-size:11px;padding:1px 5px;border-radius:4px;background:var
         <div class="empty-inner">
           <div class="empty-icon" aria-hidden="true"><svg width="76" height="76" viewBox="0 0 64 64"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5AC8FA"/><stop offset="1" stop-color="#007AFF"/></linearGradient></defs><rect x="4" y="8" width="56" height="48" rx="10" fill="url(#g1)"/><circle cx="21" cy="24" r="5.5" fill="#FFD60A"/><path d="M4 46l15-14 11 10 9-8 21 18v0a10 10 0 0 1-10 10H14A10 10 0 0 1 4 52z" fill="#fff" fill-opacity=".92"/></svg></div>
           <h1>Open je inspectiefoto's</h1>
-          <p>Bekijk ze één voor één, geef ze een naam en bewaar ze in één keer met nummer en omschrijving. Je kunt de foto's ook hierheen slepen.</p>
+          <p>Bekijk ze in een overzicht of één voor één, geef ze een naam en bewaar ze in één keer met nummer en omschrijving. Je kunt de foto's ook hierheen slepen.</p>
           <button class="pill" id="emptyOpen">Kies foto's…</button>
           <div class="keys">Typ een naam, druk op <kbd>Tab</kbd> of <kbd>Enter</kbd> en je bent bij de volgende.<br><kbd>Shift</kbd> <kbd>Tab</kbd> terug, <kbd>↑</kbd> <kbd>↓</kbd> kies een eerdere naam.<br><span id="privacyNote">Je foto's blijven op dit apparaat.</span></div>
         </div>
       </div>
       <div class="stage" id="stage" hidden>
         <img id="photo" alt="">
-        <div class="bad" id="bad" hidden><b>Geen voorbeeld</b><span id="badTxt">Deze browser kan dit bestand niet tonen. Je kunt het wel een naam geven.</span></div>
+        <div class="bad" id="bad" hidden><b id="badTitel">Geen voorbeeld</b><span id="badTxt">Deze browser kan dit bestand niet tonen. Je kunt het wel een naam geven.</span></div>
       </div>
       <div class="gallery" id="gallery" role="list" aria-label="Overzicht" hidden></div>
       <div class="namebar" id="namebar" hidden>
@@ -324,6 +355,10 @@ kbd{font:inherit;font-size:11px;padding:1px 5px;border-radius:4px;background:var
   <button data-act="sort-name" role="menuitem">Sorteer op bestandsnaam</button>
   <button data-act="sort-time" role="menuitem">Sorteer op datum</button>
   <hr>
+  <button data-act="kies-alles" role="menuitem">Selecteer alles</button>
+  <button data-act="kies-geen" role="menuitem">Selectie wissen</button>
+  <hr>
+  <button data-act="zip" role="menuitem">Bewaar als zip</button>
   <button data-act="csv" role="menuitem">Bewaar lijst als CSV</button>
   <hr>
   <button data-act="clear" class="danger" role="menuitem">Sluit alle foto's</button>
@@ -346,16 +381,16 @@ const settings = Object.assign({ prefix: '', number: true, context: '' }, store.
 let history = store.get('fotonamen.history', {});
 if (!history || typeof history !== 'object' || Array.isArray(history)) history = {};
 
-const S = { photos: [], cur: -1, view: 'single', sidebar: innerWidth > 640, rev: 0, savedRev: 0, dirty: false, uid: 0, undo: null, ai: null, zoomed: false };
+const S = { photos: [], cur: -1, view: 'grid', sidebar: innerWidth > 640, rev: 0, savedRev: 0, dirty: false, uid: 0, undo: null, ai: null, zoomed: false };
 const finePointer = matchMedia('(pointer:fine)').matches;
 const narrow = () => innerWidth <= 640;
 
 // elements
 const E = {};
 ['sidebarBtn','viewSeg','docTitle','docSub','prevBtn','nextBtn','counter','aiAllBtn','aiAllTxt','settingsBtn','menuBtn','openBtn','saveBtn','progress',
- 'main','sidebar','thumbs','addBtn','delBtn','scrim','viewer','empty','emptyOpen','privacyNote','stage','photo','bad','badTxt','gallery','namebar',
+ 'main','sidebar','thumbs','addBtn','delBtn','scrim','viewer','empty','emptyOpen','privacyNote','stage','photo','bad','badTitel','badTxt','gallery','namebar',
  'nbNum','suggest','nbIn','nbFile','nbChip','nbChipTxt','nbAi','nbNext','toast','toastTxt','toastBtn','hud','hudTxt',
- 'settingsPop','setPrefix','setNumber','setExample','ctxWrap','setContext','menu','fileIn'].forEach(id => E[id] = document.getElementById(id));
+ 'navGroup','zoomWrap','zoomIn','settingsPop','setPrefix','setNumber','setExample','ctxWrap','setContext','menu','fileIn'].forEach(id => E[id] = document.getElementById(id));
 
 /* ---------- helpers ---------- */
 const extOf = n => { const m = /\.([a-z0-9]{2,5})$/i.exec(n); return m ? m[1].toLowerCase() : 'jpg'; };
@@ -373,7 +408,7 @@ function fileNameFor(p, i, labelOverride) {
   if (pre) parts.push(pre);
   if (settings.number) parts.push(numStr(i));
   parts.push(label);
-  return parts.join(' - ') + '.' + p.ext;
+  return parts.join(' - ') + '.jpg'; // alles wordt als JPG bewaard
 }
 function exportList() {
   const seen = new Map();
@@ -389,23 +424,199 @@ function exportList() {
 }
 
 function loadImg(url) {
+  // decode() pakt het uitpakken buiten de hoofdthread aan, dan blijft scrollen soepel
   return new Promise((res, rej) => {
     const img = new Image();
     img.decoding = 'async';
-    img.onload = () => res(img);
     img.onerror = () => rej(new Error('decode'));
     img.src = url;
+    img.decode().then(() => res(img), () => rej(new Error('decode')));
   });
 }
-async function scaled(p, max, type, q) {
-  const img = await loadImg(p.url);
+async function scaled(p, max) {
+  const img = await loadImg(await zorgUrl(p));
   const w = img.naturalWidth, h = img.naturalHeight;
   p.w = w; p.h = h;
   const s = Math.min(1, max / Math.max(w, h));
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(img, 0, 0, c.width, c.height);
   return c;
+}
+const canvasNaarUrl = (c, q) => new Promise((res, rej) => c.toBlob(b => b ? res(URL.createObjectURL(b)) : rej(new Error('blob')), 'image/jpeg', q));
+
+/* ---------- HEIC: in Safari zelf, elders met heic-to.js (pas geladen als het nodig is) ---------- */
+const isHeicBestand = f => /\.(heic|heif)$/i.test(f.name) || /^image\/hei[cf]/i.test(f.type || '');
+let heicNatief = null; // null = nog niet geprobeerd
+// Elke keer dat heic-to.js wordt uitgevoerd, krijg je een eigen decoder met een eigen worker.
+// Door hem een paar keer te laden, worden meerdere HEIC-foto's tegelijk uitgepakt.
+const heicMax = Math.max(1, Math.min(narrow() ? 2 : 3, (navigator.hardwareConcurrency || 4) - 1));
+let heicGeladen = 0, heicLaadRij = Promise.resolve();
+const heicVrij = [], heicWacht = [];
+function laadHeicInstantie() {
+  const klaar = heicLaadRij.then(() => new Promise((res, rej) => {
+    window.HeicTo = undefined;
+    const s = document.createElement('script');
+    s.src = 'heic-to.js';
+    s.onload = () => { const d = window.HeicTo; s.remove(); d ? res(d) : rej(new Error('heic')); };
+    s.onerror = () => { s.remove(); rej(new Error('heic')); };
+    document.head.append(s);
+  }));
+  heicLaadRij = klaar.catch(() => {});
+  return klaar;
+}
+async function metDecoder(fn) {
+  let d = heicVrij.pop();
+  if (!d && heicGeladen < heicMax) {
+    heicGeladen++;
+    try { d = await laadHeicInstantie(); } catch (e) { heicGeladen--; throw e; }
+  }
+  if (!d) d = await new Promise(r => heicWacht.push(r));
+  try { return await fn(d); }
+  finally { const w = heicWacht.shift(); if (w) w(d); else heicVrij.push(d); }
+}
+const heicBitmap = p => metDecoder(d => d({ blob: p.file, type: 'bitmap' }));
+function schaal(bron, max) {
+  const w = bron.naturalWidth || bron.width, h = bron.naturalHeight || bron.height;
+  const s = Math.min(1, max / Math.max(w, h));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+  const x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(bron, 0, 0, c.width, c.height);
+  return c;
+}
+// Eén keer uitpakken levert zowel de grote weergave (2560 px) als het voorbeeld op.
+// Op volle grootte wordt pas omgezet bij het bewaren (zie alsJpg).
+function verwerkHeic(p) {
+  if (!p.heicBelofte) p.heicBelofte = (async () => {
+    if (heicNatief !== false) {
+      const u = URL.createObjectURL(p.file);
+      try { await loadImg(u); heicNatief = true; p.url = u; return; } // Safari kan het zelf
+      catch (e) { URL.revokeObjectURL(u); if (heicNatief === null) heicNatief = false; }
+    }
+    const bm = await heicBitmap(p);
+    try {
+      p.w = bm.width; p.h = bm.height;
+      p.url = await canvasNaarUrl(schaal(bm, 2560), 0.9);
+      if (p.niveau < 2) zetVoorbeeld(p, await canvasNaarUrl(schaal(bm, 480), 0.82), 2);
+    } finally { bm.close && bm.close(); }
+  })().catch(e => { p.heicBelofte = null; throw e; });
+  return p.heicBelofte;
+}
+// geeft de url voor de grote weergave; bij HEIC wordt die eerst gemaakt
+async function zorgUrl(p) {
+  if (!p.url && p.heic) await verwerkHeic(p);
+  if (!p.url) throw new Error('geen url');
+  return p.url;
+}
+
+/* ---------- snelle voorbeelden: eerst het kleine plaatje uit de EXIF, daarna een scherpere ---------- */
+async function exifVoorbeeld(file) {
+  const v = new DataView(await file.slice(0, 196608).arrayBuffer());
+  if (v.byteLength < 12 || v.getUint16(0) !== 0xFFD8) return null;
+  let o = 2;
+  while (o + 10 < v.byteLength) {
+    const m = v.getUint16(o), len = v.getUint16(o + 2);
+    if ((m & 0xFF00) !== 0xFF00 || m === 0xFFDA) return null;
+    if (m === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+      const t = o + 10, le = v.getUint16(t) === 0x4949;
+      const u16 = a => v.getUint16(a, le), u32 = a => v.getUint32(a, le);
+      const ifd0 = t + u32(t + 4);
+      const n0 = u16(ifd0);
+      let orient = 1;
+      for (let k = 0; k < n0; k++) { const e = ifd0 + 2 + k * 12; if (u16(e) === 0x0112) orient = u16(e + 8); }
+      const ifd1off = u32(ifd0 + 2 + n0 * 12);
+      if (!ifd1off) return null;
+      const ifd1 = t + ifd1off, n1 = u16(ifd1);
+      let start = 0, lengte = 0;
+      for (let k = 0; k < n1; k++) {
+        const e = ifd1 + 2 + k * 12, tag = u16(e);
+        if (tag === 0x0201) start = u32(e + 8);
+        else if (tag === 0x0202) lengte = u32(e + 8);
+      }
+      if (!start || !lengte) return null;
+      return { blob: file.slice(t + start, t + start + lengte, 'image/jpeg'), orient };
+    }
+    o += 2 + len;
+  }
+  return null;
+}
+function tekenGedraaid(bm, or) {
+  const w = bm.width, h = bm.height, kantel = or >= 5 && or <= 8;
+  const c = document.createElement('canvas');
+  c.width = kantel ? h : w; c.height = kantel ? w : h;
+  const x = c.getContext('2d');
+  const m = { 2: [-1, 0, 0, 1, w, 0], 3: [-1, 0, 0, -1, w, h], 4: [1, 0, 0, -1, 0, h], 5: [0, 1, 1, 0, 0, 0], 6: [0, 1, -1, 0, h, 0], 7: [0, -1, -1, 0, h, w], 8: [0, -1, 1, 0, 0, w] }[or];
+  if (m) x.setTransform(...m);
+  x.drawImage(bm, 0, 0);
+  return c;
+}
+async function snelVoorbeeld(p) {
+  try {
+    const ex = await exifVoorbeeld(p.file);
+    if (!ex) return;
+    const bm = await createImageBitmap(ex.blob);
+    const c = tekenGedraaid(bm, ex.orient);
+    bm.close && bm.close();
+    const url = await canvasNaarUrl(c, 0.8);
+    if (p.niveau >= 1) { URL.revokeObjectURL(url); return; }
+    zetVoorbeeld(p, url, 1);
+  } catch (e) { /* geen ingebouwd voorbeeld: niet erg, het scherpe volgt */ }
+}
+async function goedVoorbeeld(p) {
+  try {
+    if (p.heic) await verwerkHeic(p);
+    if (p.niveau < 2) zetVoorbeeld(p, await canvasNaarUrl(await scaled(p, 480), 0.82), 2);
+  } catch (e) {
+    p.bad = true; paintThumb(p);
+    if (p === current()) { showPhoto(); updateAiBtn(); }
+  }
+}
+function zetVoorbeeld(p, url, niveau) {
+  const oud = p.thumb;
+  p.thumb = url; p.niveau = niveau;
+  paintThumb(p);
+  if (oud) setTimeout(() => URL.revokeObjectURL(oud), 1000);
+  // nog geen grote foto (HEIC wordt nog omgezet)? Toon dan alvast het voorbeeld
+  if (p === current() && !p.url && S.view === 'single') showPhoto();
+}
+
+// volgorde: de open foto, dan wat in beeld is, dan de rest
+const zichtbaar = new Set();
+const kijker = 'IntersectionObserver' in window ? new IntersectionObserver(items => {
+  for (const it of items) { const p = it.target._foto; if (p) { if (it.isIntersecting) zichtbaar.add(p); else zichtbaar.delete(p); } }
+  pomp();
+}, { rootMargin: '400px 0px' }) : null;
+function volgorde() {
+  const uit = [], cur = current();
+  if (cur && S.view === 'single') uit.push(cur);
+  for (const p of S.photos) if (zichtbaar.has(p) && p !== cur) uit.push(p);
+  for (const p of S.photos) if (!zichtbaar.has(p) && !(p === cur && S.view === 'single')) uit.push(p);
+  return uit;
+}
+let snelActief = 0, goedActief = 0, heicActief = 0;
+function pomp() {
+  while (snelActief < 4) {
+    const p = volgorde().find(x => !x.snelGedaan && !x.heic && !x.thumb && !x.bad);
+    if (!p) break;
+    p.snelGedaan = true; snelActief++;
+    snelVoorbeeld(p).finally(() => { snelActief--; pomp(); });
+  }
+  while (goedActief < 3) {
+    const p = volgorde().find(x => !x.heic && x.niveau < 2 && !x.bad && !x.goedBezig);
+    if (!p) break;
+    p.goedBezig = true; goedActief++;
+    goedVoorbeeld(p).finally(() => { p.goedBezig = false; goedActief--; pomp(); });
+  }
+  while (heicActief < heicMax) {
+    const p = volgorde().find(x => x.heic && x.niveau < 2 && !x.bad && !x.goedBezig);
+    if (!p) break;
+    p.goedBezig = true; heicActief++;
+    goedVoorbeeld(p).finally(() => { p.goedBezig = false; heicActief--; pomp(); });
+  }
 }
 
 /* ---------- toast & hud ---------- */
@@ -430,8 +641,10 @@ function addFiles(list) {
   files.sort((a, b) => coll.compare(a.name, b.name));
   const firstNew = S.photos.length;
   for (const file of files) {
-    const p = { id: ++S.uid, file, url: URL.createObjectURL(file), ext: extOf(file.name), name: '', ai: '', aiState: '', thumb: '', bad: false, aiBlob: null };
+    const heic = isHeicBestand(file);
+    const p = { id: ++S.uid, file, heic, url: heic ? '' : URL.createObjectURL(file), urlBelofte: null, ext: extOf(file.name), name: '', ai: '', aiState: '', thumb: '', niveau: 0, bad: false, aiBlob: null };
     buildNodes(p);
+    paintThumb(p);
     S.photos.push(p);
   }
   reorder();
@@ -439,26 +652,8 @@ function addFiles(list) {
   if (S.cur < 0) { S.cur = firstNew; showPhoto(); loadInput(); focusInput(); }
   updateAll();
   if (S.photos.length > files.length) toast(`${files.length} ${plural(files.length, 'foto', 'foto’s')} toegevoegd`);
-  queueThumbs();
-}
-
-let thumbBusy = false;
-async function queueThumbs() {
-  if (thumbBusy) return;
-  thumbBusy = true;
-  try {
-    for (;;) {
-      // current photo first, then in order
-      const cur = current();
-      const p = (cur && !cur.thumb && !cur.bad) ? cur : S.photos.find(x => !x.thumb && !x.bad);
-      if (!p) break;
-      try {
-        const c = await scaled(p, 360);
-        p.thumb = c.toDataURL('image/jpeg', 0.82);
-      } catch (e) { p.bad = true; if (p === current()) showPhoto(); }
-      paintThumb(p);
-    }
-  } finally { thumbBusy = false; }
+  // even wachten tot de tegels staan, zodat we weten wat in beeld is
+  requestAnimationFrame(() => requestAnimationFrame(pomp));
 }
 
 function buildNodes(p) {
@@ -477,13 +672,27 @@ function buildNodes(p) {
 
   // gallery tile
   const g = el('div', 'tile'); g.setAttribute('role', 'listitem');
-  const gb = el('button', 'tile-img'); gb.type = 'button'; gb.tabIndex = -1; gb.title = 'Open groot'; gb.append(el('div', 'tph'));
+  const gb = el('button', 'tile-img'); gb.type = 'button'; gb.tabIndex = -1; gb.title = 'Klik om groot te openen. Ctrl-klik of Shift-klik om te selecteren.'; gb.append(el('div', 'tph'));
   const row = el('div', 'tile-row');
   const gnum = el('span', 'tnum'), gdot = el('span', 'sdot');
   const gin = el('input', 'tile-in'); gin.type = 'text'; gin.autocomplete = 'off'; gin.spellcheck = true;
   gin.setAttribute('enterkeyhint', 'next'); gin.setAttribute('aria-label', 'Naam van foto'); gin.setAttribute('autocapitalize', 'sentences');
-  row.append(gnum, gdot, gin); g.append(gb, row);
-  gb.addEventListener('click', () => { go(S.photos.indexOf(p)); setView('single'); focusInput(); });
+  row.append(gnum, gdot, gin);
+  const gfile = el('div', 'tile-file', p.file.name); gfile.title = p.file.name;
+  const gk = el('button', 'tile-kies'); gk.type = 'button';
+  gk.setAttribute('aria-label', 'Selecteer foto'); gk.setAttribute('aria-pressed', 'false'); gk.title = 'Selecteer (Shift-klik voor een reeks)';
+  gk.innerHTML = '<svg class="i" viewBox="0 0 24 24"><path d="m5.5 12.5 4 4 9-9"/></svg>';
+  gk.addEventListener('click', e => kiesKlik(p, e.shiftKey));
+  g.append(gk, gb, row, gfile);
+  box._foto = p; gb._foto = p;
+  if (kijker) { kijker.observe(box); kijker.observe(gb); }
+  const openGroot = () => { go(S.photos.indexOf(p)); setView('single'); focusInput(); };
+  // zodra er iets geselecteerd is (of met Ctrl/Shift) selecteert een klik; dubbelklik opent groot
+  gb.addEventListener('click', e => {
+    if (e.shiftKey || e.ctrlKey || e.metaKey || gekozen().length) kiesKlik(p, e.shiftKey);
+    else openGroot();
+  });
+  gb.addEventListener('dblclick', e => { if (gekozen().length || e.shiftKey || e.ctrlKey || e.metaKey) { e.preventDefault(); openGroot(); } });
   gin.addEventListener('focus', () => { const i = S.photos.indexOf(p); if (i !== S.cur) { const prev = current(); S.cur = i; if (prev) updateItem(prev); updateItem(p); updateChrome(); } });
   gin.addEventListener('keydown', e => {
     if (e.isComposing) return;
@@ -497,20 +706,86 @@ function buildNodes(p) {
     } else if (e.key === 'Escape') { gin.value = p.name; gin.blur(); }
   });
   gin.addEventListener('change', () => setName(p, gin.value));
-  p.grid = { root: g, box: gb, num: gnum, input: gin };
+  p.grid = { root: g, box: gb, num: gnum, input: gin, kies: gk };
+}
+
+/* ---------- selecteren ---------- */
+let laatstGekozen = null;
+const gekozen = () => S.photos.filter(p => p.gekozen);
+function kiesKlik(p, reeks) {
+  const nieuw = !p.gekozen;
+  if (reeks && laatstGekozen && S.photos.includes(laatstGekozen)) {
+    const a = S.photos.indexOf(laatstGekozen), b = S.photos.indexOf(p);
+    for (let i = Math.min(a, b); i <= Math.max(a, b); i++) S.photos[i].gekozen = nieuw;
+  } else p.gekozen = nieuw;
+  laatstGekozen = p;
+  S.photos.forEach(updateKies); updateChrome();
+}
+function kiesAlles(aan) { S.photos.forEach(p => { p.gekozen = aan; updateKies(p); }); laatstGekozen = null; updateChrome(); }
+function updateKies(p) {
+  p.grid.root.classList.toggle('is-gekozen', !!p.gekozen);
+  p.grid.kies.setAttribute('aria-pressed', String(!!p.gekozen));
+}
+const kiesBalk = el('div', 'kies-balk');
+const kiesTxt = el('span'), kiesAllesBtn = el('button', null, 'Alles selecteren'), kiesGeenBtn = el('button', null, 'Geen');
+kiesAllesBtn.type = kiesGeenBtn.type = 'button';
+kiesBalk.append(kiesTxt, el('span', 'spacer'), kiesAllesBtn, kiesGeenBtn);
+kiesAllesBtn.addEventListener('click', () => kiesAlles(true));
+kiesGeenBtn.addEventListener('click', () => kiesAlles(false));
+/* ---------- zoom in het overzicht: aantal kolommen ---------- */
+const zoomGrenzen = () => narrow() ? [1, 5] : [2, 10];
+function kolommen() {
+  const [lo, hi] = zoomGrenzen();
+  const k = narrow() ? (settings.kolommenMobiel || 3) : (settings.kolommen || 5);
+  return Math.min(hi, Math.max(lo, k));
+}
+function zetKolommen(k, bewaar) {
+  const [lo, hi] = zoomGrenzen();
+  k = Math.min(hi, Math.max(lo, Math.round(k)));
+  E.gallery.style.setProperty('--kolommen', k);
+  E.gallery.style.setProperty('--tegel-gat', k >= 7 ? '12px' : '18px');
+  E.zoomIn.min = lo; E.zoomIn.max = hi;
+  E.zoomIn.value = lo + hi - k; // naar rechts = grotere foto's = minder kolommen
+  if (bewaar) {
+    if (narrow()) settings.kolommenMobiel = k; else settings.kolommen = k;
+    store.set('fotonamen.settings', settings);
+  }
+}
+E.zoomIn.addEventListener('input', () => {
+  const [lo, hi] = zoomGrenzen();
+  zetKolommen(lo + hi - Number(E.zoomIn.value), true);
+});
+let laatsteWiel = 0;
+E.gallery.addEventListener('wheel', e => {
+  if (!e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  const nu = performance.now();
+  if (nu - laatsteWiel < 120) return; // touchpad geeft veel kleine stapjes
+  laatsteWiel = nu;
+  zetKolommen(kolommen() + (e.deltaY > 0 ? 1 : -1), true);
+}, { passive: false });
+zetKolommen(kolommen(), false);
+
+function updateKiesBalk() {
+  const n = gekozen().length, tot = S.photos.length;
+  kiesTxt.textContent = n ? `${n} van ${tot} geselecteerd` : 'Selecteer foto’s met het rondje linksboven, of bewaar ze allemaal.';
+  kiesGeenBtn.hidden = !n;
+  kiesAllesBtn.hidden = n === tot;
+  E.saveBtn.textContent = n ? `Bewaar ${n}` : 'Bewaar';
+  E.saveBtn.title = (n ? `Bewaar de ${n} geselecteerde foto’s` : 'Bewaar alle foto’s') + ' als JPG met hun nieuwe naam (Ctrl S)';
 }
 
 function paintThumb(p) {
   for (const box of [p.side.box, p.grid.box]) {
     box.querySelectorAll('img,.tph').forEach(n => n.remove());
     if (p.thumb) { const img = el('img'); img.src = p.thumb; img.alt = ''; img.draggable = false; box.prepend(img); }
-    else { const ph = el('div', 'tph', p.bad ? p.ext.toUpperCase() : ''); box.prepend(ph); }
+    else { const ph = el('div', 'tph', (p.bad || p.heic) ? p.ext.toUpperCase() : ''); box.prepend(ph); }
   }
 }
 
 function reorder() {
   E.thumbs.replaceChildren(...S.photos.map(p => p.side.root));
-  E.gallery.replaceChildren(...S.photos.map(p => p.grid.root));
+  E.gallery.replaceChildren(kiesBalk, ...S.photos.map(p => p.grid.root));
 }
 
 /* ---------- rendering ---------- */
@@ -526,7 +801,7 @@ function updateItem(p) {
     v.root.classList.toggle('is-current', i === S.cur);
   }
   p.side.root.setAttribute('aria-selected', i === S.cur ? 'true' : 'false');
-  p.side.nm.textContent = p.name || p.ai || 'Nog geen naam';
+  p.side.nm.textContent = p.name || p.ai || p.file.name;
   p.side.nm.classList.toggle('is-blank', !p.name && !p.ai);
   p.side.root.title = p.file.name;
   if (document.activeElement !== p.grid.input) p.grid.input.value = p.name;
@@ -555,8 +830,12 @@ function updateChrome() {
   E.stage.hidden = !single;
   E.namebar.hidden = !single;
   E.gallery.hidden = !(has && S.view === 'grid');
+  E.zoomWrap.hidden = !(has && S.view === 'grid');
+  E.navGroup.style.display = (has && S.view === 'grid') ? 'none' : '';
+  E.gallery.classList.toggle('kiesmodus', S.photos.some(p => p.gekozen));
   E.sidebar.hidden = !(single && S.sidebar);
   E.scrim.hidden = !(single && S.sidebar && narrow());
+  updateKiesBalk();
   updateAiBtn();
 }
 
@@ -607,15 +886,31 @@ function showPhoto() {
   unzoom();
   const p = current();
   if (!p) { E.photo.removeAttribute('src'); return; }
+  if (S.view !== 'single') return;
   if (p.bad) {
     E.photo.hidden = true; E.bad.hidden = false;
-    E.badTxt.textContent = `Deze browser kan ${p.ext.toUpperCase()}-bestanden niet tonen. Je kunt de foto wel een naam geven.`;
+    E.badTitel.textContent = 'Geen voorbeeld';
+    E.badTxt.textContent = p.heic
+      ? 'Deze HEIC-foto kon niet worden omgezet. Je kunt de foto wel een naam geven.'
+      : `Deze browser kan ${p.ext.toUpperCase()}-bestanden niet tonen. Je kunt de foto wel een naam geven.`;
+  } else if (!p.url) {
+    // HEIC wordt nog omgezet: toon alvast het voorbeeld, anders een melding
+    if (p.thumb) {
+      E.bad.hidden = true; E.photo.hidden = false;
+      if (E.photo.getAttribute('src') !== p.thumb) E.photo.src = p.thumb;
+    } else {
+      E.photo.hidden = true; E.bad.hidden = false;
+      E.badTitel.textContent = 'Even geduld';
+      E.badTxt.textContent = 'De HEIC-foto wordt omgezet…';
+    }
+    zorgUrl(p).then(() => { if (p === current()) showPhoto(); },
+      () => { p.bad = true; paintThumb(p); if (p === current()) { showPhoto(); updateAiBtn(); } });
   } else {
     E.bad.hidden = true; E.photo.hidden = false;
     if (E.photo.getAttribute('src') !== p.url) E.photo.src = p.url;
     E.photo.alt = p.name || ('Foto ' + numStr(S.cur));
     const nx = S.photos[S.cur + 1];
-    if (nx && !nx.bad) { const pre = new Image(); pre.src = nx.url; }
+    if (nx && !nx.bad) { if (nx.url) { const pre = new Image(); pre.src = nx.url; } else zorgUrl(nx).catch(() => {}); }
   }
 }
 E.photo.addEventListener('error', () => { const p = current(); if (p && !p.bad && E.photo.src) { p.bad = true; paintThumb(p); showPhoto(); } });
@@ -631,6 +926,7 @@ function go(i) {
   loadInput();
   updateChrome();
   current().side.root.scrollIntoView({ block: 'nearest' });
+  pomp();
 }
 
 function loadInput() {
@@ -817,13 +1113,27 @@ function sortBy(kind) {
 }
 
 /* ---------- views & sidebar ---------- */
-function setView(v) {
+// na herladen begint de app in het overzicht; een oude 'foto open'-stap telt dan niet meer
+if (history.state && history.state.fotonamen) history.replaceState(null, '');
+// Een geopende foto is een stap in de browsergeschiedenis: met de terugknop
+// (of terugvegen op mobiel) kom je weer in het overzicht.
+addEventListener('popstate', e => {
+  const st = e.state && e.state.fotonamen;
+  if (st === 'single' && S.photos.length) setView('single', true);
+  else if (st !== 'single' && S.view === 'single') setView('grid', true);
+});
+function setView(v, uitGeschiedenis) {
   if (v === S.view) return;
+  if (!uitGeschiedenis) {
+    if (v === 'single') history.pushState({ fotonamen: 'single' }, '');
+    else if (history.state && history.state.fotonamen === 'single') history.back(); // stap netjes opruimen
+  }
   if (v === 'grid') { commit(false); closeSuggest(); unzoom(); }
   S.view = v;
   updateAll();
   if (v === 'single') { showPhoto(); loadInput(); }
   else { const p = current(); if (p) requestAnimationFrame(() => p.grid.root.scrollIntoView({ block: 'nearest' })); }
+  pomp();
 }
 E.viewSeg.addEventListener('click', e => { const b = e.target.closest('button[data-view]'); if (b && !b.disabled) setView(b.dataset.view); });
 function setSidebar(on) { S.sidebar = on; updateChrome(); if (on && current()) current().side.root.scrollIntoView({ block: 'nearest' }); }
@@ -832,7 +1142,7 @@ E.scrim.addEventListener('click', () => setSidebar(false));
 E.prevBtn.addEventListener('click', () => { go(S.cur - 1); focusInput(); });
 E.nextBtn.addEventListener('click', () => { go(S.cur + 1); focusInput(); });
 let lastNarrow = narrow();
-addEventListener('resize', () => { const n = narrow(); if (n !== lastNarrow) { lastNarrow = n; S.sidebar = !n; updateChrome(); } });
+addEventListener('resize', () => { const n = narrow(); if (n !== lastNarrow) { lastNarrow = n; S.sidebar = !n; zetKolommen(kolommen(), false); updateChrome(); } });
 
 /* ---------- zoom, pan, swipe ---------- */
 function unzoom() {
@@ -945,6 +1255,9 @@ E.menu.addEventListener('click', e => {
   if (a === 'sort-name') sortBy('name');
   else if (a === 'sort-time') sortBy('time');
   else if (a === 'csv') saveCsv();
+  else if (a === 'zip') save(true);
+  else if (a === 'kies-alles') { if (S.view !== 'grid') setView('grid'); kiesAlles(true); }
+  else if (a === 'kies-geen') kiesAlles(false);
   else if (a === 'clear') clearAll();
 });
 
@@ -959,6 +1272,10 @@ addEventListener('keydown', e => {
   if (typing) return;
   if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
   if (!S.photos.length) return;
+  if (S.view === 'grid') {
+    if (mod && e.key.toLowerCase() === 'a') { e.preventDefault(); kiesAlles(true); }
+    else if (e.key === 'Escape' && gekozen().length) kiesAlles(false);
+  }
   if (S.view === 'single') {
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(S.cur + 1); }
     else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(S.cur - 1); }
@@ -982,11 +1299,11 @@ async function makeZip(entries, onProgress) {
   const parts = [], central = [];
   let offset = 0;
   for (let k = 0; k < entries.length; k++) {
-    const { name, file } = entries[k];
+    const { name, file, tijd } = entries[k];
     const data = new Uint8Array(await file.arrayBuffer());
     const crc = crc32(data), size = data.length;
     const nb = enc.encode(name);
-    const { time, date } = dos(file.lastModified);
+    const { time, date } = dos(tijd || file.lastModified);
     const lh = new DataView(new ArrayBuffer(30));
     lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
     lh.setUint16(10, time, true); lh.setUint16(12, date, true); lh.setUint32(14, crc, true);
@@ -1035,27 +1352,85 @@ function saveError(e) {
   else if (c === 'too_large') toast('Dit is te groot om in één keer op te slaan. Haal een paar foto’s uit de lijst en probeer opnieuw.');
   else toast('Opslaan lukte niet in deze weergave.');
 }
+// JPG blijft het originele bestand (geen kwaliteitsverlies, datum en camera-info blijven);
+// HEIC, PNG en andere formaten worden op volle grootte omgezet naar JPG
+async function alsJpg(p) {
+  if (!p.heic && /^jpe?g$/i.test(p.ext)) return p.file;
+  // HEIC: opnieuw op volle grootte uitpakken (de weergaveversie is verkleind)
+  if (p.heic) await verwerkHeic(p); // weet daarna of de browser HEIC zelf kan
+  const bron = (p.heic && heicNatief === false) ? await heicBitmap(p) : await loadImg(await zorgUrl(p));
+  const c = document.createElement('canvas');
+  c.width = bron.naturalWidth || bron.width; c.height = bron.naturalHeight || bron.height;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); // doorzichtige PNG: witte achtergrond
+  x.drawImage(bron, 0, 0);
+  if (bron.close) bron.close();
+  const blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('jpg')), 'image/jpeg', 0.92));
+  c.width = c.height = 1;
+  return blob;
+}
+async function vrijeNaam(map, naam) {
+  // nooit een bestaand bestand in de map overschrijven
+  const basis = naam.replace(/\.jpg$/i, '');
+  for (let k = 1; ; k++) {
+    const kandidaat = k === 1 ? naam : `${basis} (${k}).jpg`;
+    try { await map.getFileHandle(kandidaat); } catch (e) { if (e.name === 'NotFoundError') return kandidaat; throw e; }
+  }
+}
+const kanMapKiezen = () => typeof window.showDirectoryPicker === 'function' && !window.claude && window.self === window.top;
 let saving = false;
-async function save() {
+async function save(alsZip) {
   if (!S.photos.length || saving) return;
   if (document.activeElement === E.nbIn) commit(false);
-  const dl = await downloadsReady;
-  if (!dl) { toast('Opslaan is in deze weergave niet beschikbaar.'); return; }
+  const alles = exportList();
+  const kies = alles.filter(x => x.p.gekozen);
+  const list = kies.length ? kies : alles;
+  const wat = `${list.length} ${plural(list.length, 'foto', 'foto’s')}`;
   saving = true;
   try {
-    const list = exportList();
-    hud('Zip maken…');
-    const blob = await makeZip(list.map(x => ({ name: x.name, file: x.p.file })), (k, n) => hud(`Zip maken ${k}/${n}`));
+    if (alsZip !== true && kanMapKiezen()) {
+      let map;
+      try { map = await window.showDirectoryPicker({ id: 'fotonamen', mode: 'readwrite', startIn: 'pictures' }); }
+      catch (e) { if (e && e.name === 'AbortError') return; throw e; }
+      let fout = 0;
+      for (let k = 0; k < list.length; k++) {
+        hud(`Opslaan ${k + 1}/${list.length}`);
+        try {
+          const blob = await alsJpg(list[k].p);
+          const fh = await map.getFileHandle(await vrijeNaam(map, list[k].name), { create: true });
+          const w = await fh.createWritable();
+          await w.write(blob); await w.close();
+        } catch (e) { if (e && e.name === 'NotAllowedError') throw e; fout++; }
+      }
+      hud('');
+      if (!kies.length || kies.length === alles.length) S.savedRev = S.rev;
+      toast(fout ? `${list.length - fout} van ${wat} bewaard in “${map.name}”. ${fout} lukte niet.` : `${wat} bewaard in “${map.name}”.`);
+      return;
+    }
+    const dl = await downloadsReady;
+    if (!dl) { toast('Opslaan is in deze weergave niet beschikbaar.'); return; }
+    const items = [];
+    for (let k = 0; k < list.length; k++) {
+      hud(`Omzetten ${k + 1}/${list.length}`);
+      let blob = null;
+      try { blob = await alsJpg(list[k].p); } catch (e) { continue; }
+      items.push({ name: list[k].name, file: blob, tijd: list[k].p.file.lastModified });
+    }
+    const blob = await makeZip(items, (k, n) => hud(`Zip maken ${k}/${n}`));
     hud('');
     const zipName = (clean(settings.prefix) || 'Inspectiefoto’s') + ' ' + stamp() + '.zip';
     await dl.save({ filename: zipName, data: blob });
-    S.savedRev = S.rev;
-    const noName = S.photos.filter(p => !p.name && !p.ai).length;
-    toast(`${list.length} ${plural(list.length, 'foto', 'foto’s')} bewaard` + (noName ? `. ${noName} zonder naam ${plural(noName, 'hield', 'hielden')} de originele naam.` : '.'));
-  } catch (e) { hud(''); saveError(e); }
-  finally { saving = false; }
+    if (!kies.length || kies.length === alles.length) S.savedRev = S.rev;
+    const mis = list.length - items.length;
+    toast(`${items.length} ${plural(items.length, 'foto', 'foto’s')} bewaard als zip` + (mis ? `. ${mis} lukte niet.` : '.'));
+  } catch (e) {
+    hud('');
+    if (e && e.name === 'NotAllowedError') toast('Geen toestemming om in die map te schrijven. Kies een andere map.');
+    else saveError(e);
+  }
+  finally { saving = false; hud(''); }
 }
-E.saveBtn.addEventListener('click', save);
+E.saveBtn.addEventListener('click', () => save());
 
 async function saveCsv() {
   const dl = await downloadsReady;
